@@ -6,6 +6,17 @@
 
 A **prototype venture-studio website** and portfolio for independently developed business software, accompanied by a private operational Command Center, a Stripe-hosted pilot checkout flow, and a standalone Lead Response System sub-application (`lead-response-business/`). This is a software artifact, not proof of an incorporated company or paying customers.
 
+## Engineering overview
+
+A venture-studio prototype with three distinct boundaries: public project discovery, an authenticated command center, and a pilot checkout/lead-response workflow. Each boundary has different operational requirements; the prototype does not establish incorporation, customers or revenue.
+
+**Source map**
+
+- [`app`](app) — Portfolio and command center.
+- [`lead-response-business`](lead-response-business) — Standalone lead-response application.
+- [`docs`](docs) — Architecture and operating notes.
+- [`tests`](tests) — Regression tests.
+
 ## Implemented Components
 
 - **Public Portfolio (`app/main.py`)**: Venture showcase (`GET /`) and SQLite-backed health check (`GET /health`).
