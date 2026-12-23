@@ -12,7 +12,7 @@ A runnable, self-hosted lead-intake and **human-reviewed response-drafting** pil
 - No automatic outbound email or payment capture
 - Docker Compose deployment on `127.0.0.1:8150`, with a health check
 
-## Launch on yeet (Ubuntu)
+## Launch on a Docker host (Ubuntu)
 
 ```bash
 cp .env.example .env
@@ -33,7 +33,7 @@ curl -s http://127.0.0.1:8150/health
 On your Fedora desktop open an SSH tunnel:
 
 ```bash
-ssh -o ExitOnForwardFailure=yes -N -L 8150:127.0.0.1:8150 yeet
+ssh -o ExitOnForwardFailure=yes -N -L 8150:127.0.0.1:8150 <remote-host>
 ```
 
 Then browse `http://localhost:8150` (public form) and `http://localhost:8150/dashboard` (private lead management). Dashboard credentials are `ADMIN_USERNAME` and `ADMIN_PASSWORD` from `.env`. **Don't share, commit, or paste the secret values in chat.**

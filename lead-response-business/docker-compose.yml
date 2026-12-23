@@ -1,13 +1,35 @@
 services:
   leads:
     build: .
-    env_file: .env
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_PATH: ${DATABASE_PATH:-/data/leads.sqlite3}
+      VENTURES_HOME_URL: ${VENTURES_HOME_URL:-http://localhost:8140/}
+      VENTURES_CHECKOUT_URL: ${VENTURES_CHECKOUT_URL:-http://localhost:8140/checkout}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-0}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     ports:
       - "127.0.0.1:8150:8000"
     volumes:
       - lead_data:/data
-    restart: unless-stopped
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
 volumes:
   lead_data:

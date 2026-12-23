@@ -1,9 +1,18 @@
-name: Regression tests
-on: [push, pull_request, workflow_dispatch]
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  test:
+  lint-security-test:
+    name: Lint, security scan, and test
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -11,6 +20,34 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt pytest httpx
-      - run: python -m pytest -q tests
-      - run: docker build -t local-ci-test .
+          cache: pip
+      - name: Install dependencies and audit tools
+        run: python -m pip install -r requirements.txt pytest httpx ruff bandit pip-audit
+      - name: Lint with Ruff
+        run: ruff check .
+      - name: Static security scan with Bandit
+        run: bandit -r app lead-response-business/app
+      - name: Dependency audit (root)
+        run: pip-audit -r requirements.txt
+      - name: Dependency audit (lead-response-business)
+        run: pip-audit -r lead-response-business/requirements.txt
+      - name: Run root application tests
+        run: python -m pytest -q tests
+      - name: Run Lead Response System tests
+        working-directory: lead-response-business
+        run: python -m pytest -q tests
+
+  container:
+    name: Validate Compose and Docker builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose configuration
+        run: |
+          docker compose config -q
+          (cd lead-response-business && docker compose config -q)
+      - name: Build root container image
+        run: docker build -t edwards-ventures-ci-test .
+      - name: Build Lead Response container image
+        run: docker build -t lead-response-ci-test ./lead-response-business
